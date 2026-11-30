@@ -14,6 +14,7 @@ import android.media.AudioManager;
 import android.media.MediaPlayer;
 import android.os.IBinder;
 import android.os.PowerManager;
+import android.os.SystemClock;
 import android.provider.Settings;
 import android.widget.Toast;
 import java.io.IOException;
@@ -23,6 +24,7 @@ public class PlaybackService extends Service {
     private static final int MIN_BRIGHTNESS = 0;
     static boolean active;
     static boolean starting;
+    static long sessionStart;
     private MediaPlayer player;
 
     @Override public IBinder onBind(Intent intent) {
@@ -56,8 +58,10 @@ public class PlaybackService extends Service {
                 try {
                     applySettings();
                     media.start();
+                    sessionStart = SystemClock.elapsedRealtime();
                     active = true;
                     starting = false;
+                    getSystemService(NotificationManager.class).notify(1, notification());
                 } catch (RuntimeException error) {
                     showError();
                     stopSelf();
@@ -81,7 +85,10 @@ public class PlaybackService extends Service {
         return new Notification.Builder(this, CHANNEL)
             .setContentTitle("Cicha pora")
             .setContentText("Odtwarzanie muzyki offline")
-            .setSmallIcon(android.R.drawable.ic_media_play)
+            .setSmallIcon(R.drawable.ic_notification)
+            .setShowWhen(active)
+            .setUsesChronometer(active)
+            .setWhen(System.currentTimeMillis())
             .setContentIntent(open)
             .addAction(new Notification.Action.Builder(null, "Zakończ", stop).build())
             .setOngoing(true)
@@ -151,7 +158,15 @@ public class PlaybackService extends Service {
             Toast.LENGTH_LONG).show();
     }
 
+    static long lastSessionDuration(Context context) {
+        return context.getSharedPreferences("session", MODE_PRIVATE).getLong("duration", -1);
+    }
+
     @Override public void onDestroy() {
+        if (active) {
+            getSharedPreferences("session", MODE_PRIVATE).edit()
+                .putLong("duration", SystemClock.elapsedRealtime() - sessionStart).apply();
+        }
         if (player != null) player.release();
         restoreSettings(this);
         active = false;

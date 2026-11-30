@@ -8,6 +8,8 @@ Cicha pora to aplikacja na Androida 8 lub nowszego. Po naciśnięciu **Włącz c
 2. Otwórz aplikację i naciśnij **Włącz cichą porę**. Przy pierwszym uruchomieniu nadaj dostęp do zmiany ustawień systemowych i trybu **Nie przeszkadzać**.
 3. Wybierz **Zakończ** w aplikacji lub w powiadomieniu, aby zatrzymać kołysankę i przywrócić poprzednie ustawienia ekranu i dzwonka.
 
+Licznik pokazuje czas od rozpoczęcia sesji, także przy zgaszonym ekranie. Po zakończeniu aplikacja wyświetla czas ostatniej sesji.
+
 ## Budowanie
 
 Potrzebujesz JDK 17 lub nowszego, Android SDK Platform 35, Android SDK Build-Tools 35.0.1 oraz polecenia `zip`. Ustaw `ANDROID_HOME` na ścieżkę Android SDK i uruchom `./build.sh`. Skrypt zapisze wyrównany APK w `build/Cicha-pora-unsigned.apk`. Do instalacji podpisz go swoim kluczem za pomocą `apksigner`. Aktualizacje wymagają tego samego klucza, którym podpisano zainstalowaną wersję.
